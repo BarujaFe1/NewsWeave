@@ -6,8 +6,23 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 from app.models.article import Article
 
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-SOURCES_PATH = os.path.join(PROJECT_ROOT, "data", "sources.json")
+def _resolve_sources_path() -> str:
+    here = os.path.dirname(__file__)
+    candidates = [
+        # Local monorepo: <repo>/data/sources.json
+        os.path.join(here, "..", "..", "..", "data", "sources.json"),
+        # Vercel backend service root: <backend>/data/sources.json
+        os.path.join(here, "..", "..", "data", "sources.json"),
+        os.path.join(os.getcwd(), "data", "sources.json"),
+    ]
+    for candidate in candidates:
+        path = os.path.abspath(candidate)
+        if os.path.isfile(path):
+            return path
+    return os.path.abspath(candidates[0])
+
+
+SOURCES_PATH = _resolve_sources_path()
 
 
 def load_sources():

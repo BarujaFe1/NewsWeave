@@ -15,15 +15,16 @@ export default function Home() {
     return () => clearTimeout(t);
   }, []);
 
-  if (hasProfile === null) {
+  useEffect(() => {
+    if (hasProfile) {
+      router.replace("/briefing");
+    }
+  }, [hasProfile, router]);
+
+  if (hasProfile === null || hasProfile) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-[#0A0A0A]" />
     );
-  }
-
-  if (hasProfile) {
-    router.replace("/briefing");
-    return null;
   }
 
   return (

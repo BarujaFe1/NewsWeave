@@ -108,15 +108,19 @@ A primeira versão será intencionalmente menor, para ser terminável, polida e 
 
 ### MVP inclui
 
-- Seleção e configuração de fontes.
-- Preferências de perfil e prioridades de tópicos.
-- Ingestão a partir de um conjunto limitado de fontes.
+- Preferências de perfil e prioridades de tópicos (quiz de onboarding).
+- Ingestão a partir de um conjunto limitado de fontes RSS.
 - Parsing e normalização de artigos.
 - Detecção de duplicatas.
 - Ranking de relevância baseado em regras.
 - Geração de briefing top 15.
-- Manchetes adicionais úteis.
-- Histórico de briefings.
+- Manchetes adicionais úteis (radar).
+- API de histórico de briefings.
+
+### Em breve (ainda sem UI)
+
+- Seleção e configuração de fontes no frontend.
+- Tela de histórico de briefings.
 
 ### MVP não inclui
 
@@ -224,15 +228,19 @@ The first version is intentionally smaller so it can be finished, polished and p
 
 ### MVP includes
 
-- Source selection and configuration.
-- Profile preferences and topic priorities.
-- Ingestion from a limited set of sources.
+- Profile preferences and topic priorities (onboarding quiz).
+- Ingestion from a limited set of RSS sources.
 - Article parsing and normalization.
 - Duplicate detection.
 - Rule-based relevance ranking.
 - Top 15 briefing generation.
-- Additional useful headlines.
-- Briefing history.
+- Additional useful headlines (radar).
+- Briefing history API.
+
+### Coming soon (no UI yet)
+
+- Source selection/configuration in the frontend.
+- Briefing history screen.
 
 ### MVP does not include
 
@@ -538,24 +546,29 @@ Planejado (ainda não no repositório): `docs/`, `assets/`, `.github/` (CI),
 
 ## 📌 Status
 
-**Current status:** MVP technical implementation — local demo available.
+**Current status:** MVP technical implementation — local demo + public Vercel deploy.
 
 The end-to-end loop works: a profile is created via the onboarding quiz, RSS
-feeds are ingested, headlines are deduplicated and ranked against the user
-preferences, and a persisted daily briefing (top headlines + radar) is rendered
-in the Next.js UI.
+feeds are ingested (or a deterministic offline seed is used), headlines are
+deduplicated and ranked against the user preferences, and a persisted daily
+briefing (top headlines + radar) is rendered in the Next.js UI.
 
 What is in place:
 
 - FastAPI backend with `profile`, `ingest`, `briefing` and `health` endpoints;
 - SQLite persistence (auto-created via `Base.metadata.create_all`);
 - Rule-based ranking + Levenshtein-based deduplication;
-- Next.js 16 dark-mode briefing UI (landing, onboarding quiz, briefing).
+- Next.js 16 dark-mode briefing UI (landing, onboarding quiz, briefing);
+- Hermetic backend pytest suite (`backend/tests/`);
+- Vercel monorepo deploy (Next.js frontend + FastAPI backend via Services).
+
+Public demo: [https://newsweave.vercel.app](https://newsweave.vercel.app)
 
 What is next (kept out of this commit intentionally):
 
-- Alembic migrations, automated tests, CI, Docker, public screenshots and the
-  `docs/` folder described above as planned.
+- Alembic migrations, CI, Docker, public screenshots and the `docs/` folder
+  described above as planned. On Vercel, SQLite lives in `/tmp` (ephemeral) —
+  PostgreSQL remains the production-data target.
 
 ---
 
