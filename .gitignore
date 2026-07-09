@@ -11,9 +11,8 @@ __pycache__/
 .venv/
 venv/
 .vercel/
+.pytest_cache/
 npm.log
 npm.err
 uvicorn.log
 uvicorn.err
-.vercel
-.env*
