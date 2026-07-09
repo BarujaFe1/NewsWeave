@@ -1,8 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.database import get_db
 from app.models.user import User
+from app.services.categories import (
+    ALL_CATEGORIES,
+    default_enabled_categories,
+    normalize_categories,
+)
 
 router = APIRouter()
 
@@ -53,11 +58,27 @@ class UserProfileSchema(BaseModel):
     follow_streaming: bool = False
     follow_movies: bool = False
     follow_music_news: bool = False
+    enabled_categories: list[str] = Field(default_factory=default_enabled_categories)
+
+
+class ProfileUpdateSchema(BaseModel):
+    enabled_categories: list[str] | None = None
+    stoic_quotes: bool | None = None
+    tone_preference: str | None = None
+    name: str | None = None
+
+
+def _serialize_user(user: User) -> dict:
+    data = {c.name: getattr(user, c.name) for c in user.__table__.columns}
+    data["enabled_categories"] = normalize_categories(data.get("enabled_categories"))
+    return data
 
 
 @router.post("/profile")
 def create_profile(data: UserProfileSchema, db: Session = Depends(get_db)):
-    user = User(**data.model_dump())
+    payload = data.model_dump()
+    payload["enabled_categories"] = normalize_categories(payload.get("enabled_categories"))
+    user = User(**payload)
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -69,4 +90,22 @@ def get_profile(user_id: int, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
-    return user
+    return _serialize_user(user)
+
+
+@router.patch("/profile/{user_id}")
+def update_profile(user_id: int, data: ProfileUpdateSchema, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    updates = data.model_dump(exclude_unset=True)
+    if "enabled_categories" in updates and updates["enabled_categories"] is not None:
+        updates["enabled_categories"] = normalize_categories(updates["enabled_categories"])
+
+    for key, value in updates.items():
+        setattr(user, key, value)
+
+    db.commit()
+    db.refresh(user)
+    return _serialize_user(user)

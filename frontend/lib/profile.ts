@@ -1,3 +1,27 @@
+export const ALL_CATEGORIES = [
+  "economia",
+  "politica",
+  "tech",
+  "games",
+  "esportes",
+  "mundo",
+  "saude",
+  "local_sp",
+] as const;
+
+export type CategoryId = (typeof ALL_CATEGORIES)[number];
+
+export const CATEGORY_LABELS: Record<CategoryId, string> = {
+  economia: "Economia & Mercado",
+  politica: "Política",
+  tech: "Tecnologia",
+  games: "Games",
+  esportes: "Esportes",
+  mundo: "Mundo",
+  saude: "Saúde",
+  local_sp: "Local (SP)",
+};
+
 export interface UserProfile {
   location: string;
   religion: string | null;
@@ -44,6 +68,7 @@ export interface UserProfile {
   follow_streaming: boolean;
   follow_movies: boolean;
   follow_music_news: boolean;
+  enabled_categories: string[];
 }
 
 export function defaultProfile(): UserProfile {
@@ -93,5 +118,6 @@ export function defaultProfile(): UserProfile {
     follow_streaming: false,
     follow_movies: false,
     follow_music_news: false,
+    enabled_categories: [...ALL_CATEGORIES],
   };
 }

@@ -7,7 +7,7 @@ import BriefingCard from "@/components/BriefingCard";
 import TagBadge from "@/components/TagBadge";
 import StoicQuote from "@/components/StoicQuote";
 import SkeletonBriefing from "@/components/SkeletonBriefing";
-import { Sparkles, RefreshCw, ExternalLink } from "lucide-react";
+import { Sparkles, RefreshCw, ExternalLink, CalendarDays, Radio } from "lucide-react";
 
 interface BriefingData {
   greeting: string;
@@ -139,12 +139,26 @@ export default function BriefingPage() {
             <h1 className="text-2xl font-bold text-[#F5F5F5]">
               ☀️ {briefing.greeting}
             </h1>
-            <button
-              onClick={handleReset}
-              className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors"
-            >
-              Novo perfil
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => router.push("/history")}
+                className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
+              >
+                <CalendarDays className="w-3.5 h-3.5" /> Histórico
+              </button>
+              <button
+                onClick={() => router.push("/sources")}
+                className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
+              >
+                <Radio className="w-3.5 h-3.5" /> Fontes
+              </button>
+              <button
+                onClick={handleReset}
+                className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors"
+              >
+                Novo perfil
+              </button>
+            </div>
           </div>
           <p className="text-sm text-[#A0A0A0] capitalize">{dateStr}</p>
         </div>

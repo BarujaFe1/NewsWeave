@@ -62,3 +62,6 @@ class User(Base):
     follow_streaming = Column(Boolean, default=False)
     follow_movies = Column(Boolean, default=False)
     follow_music_news = Column(Boolean, default=False)
+
+    # Categories the user wants in the briefing (keys from sources.json).
+    enabled_categories = Column(JSON, default=list)

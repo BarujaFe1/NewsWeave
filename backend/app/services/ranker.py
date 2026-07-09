@@ -67,6 +67,9 @@ def ignore_list(user: User) -> list[str]:
         ignored.append("games")
     if not (user.follow_longevity or user.biohacker):
         ignored.append("saude")
+    if not user.follow_local_news:
+        ignored.append("local_sp")
+    # "mundo" stays eligible unless the user disabled it via enabled_categories.
     return ignored
 
 
@@ -123,12 +126,18 @@ def _candidate_articles(db: Session) -> list[Article]:
 
 
 def rank_articles_for_user(db: Session, user: User) -> list[dict]:
+    from app.services.categories import normalize_categories
+
     articles = _candidate_articles(db)
     bias = category_bias(user)
     ignore = ignore_list(user)
+    enabled = set(normalize_categories(getattr(user, "enabled_categories", None)))
 
     scored = []
     for art in articles:
+        cat = (art.category or "").lower()
+        if cat and cat not in enabled:
+            continue
         art_dict = {
             "id": art.id,
             "title": art.title,

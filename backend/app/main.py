@@ -4,8 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import engine, Base, SessionLocal
-from app.routers import profile, ingest, briefing
+from app.database import engine, Base, SessionLocal, ensure_schema, IS_SQLITE
+from app.routers import profile, ingest, briefing, sources
 
 
 def _cors_origins() -> list[str]:
@@ -26,10 +26,16 @@ def _cors_origins() -> list[str]:
 
 
 def _ensure_demo_seed() -> None:
-    """On serverless cold starts the /tmp SQLite DB is empty. Seed a small
-    deterministic dataset so the public demo can render a briefing without
-    waiting on live RSS ingestion (which is too slow/fragile for a function)."""
-    if not os.getenv("VERCEL"):
+    """Seed a deterministic article set when the DB is empty.
+
+    On Vercel + SQLite (/tmp) this runs every cold start. On Postgres it runs
+    only once (when the table is empty), which is what we want for the public demo.
+    Set SEED_DEMO=0 to disable.
+    """
+    if os.getenv("SEED_DEMO", "1") == "0":
+        return
+    if not os.getenv("VERCEL") and not os.getenv("SEED_DEMO_FORCE"):
+        # Local runs use scripts/seed_demo.py explicitly.
         return
 
     from datetime import datetime, timedelta
@@ -94,7 +100,7 @@ def _ensure_demo_seed() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    ensure_schema()
     _ensure_demo_seed()
     yield
 
@@ -112,8 +118,12 @@ app.add_middleware(
 app.include_router(profile.router, prefix="/api", tags=["profile"])
 app.include_router(ingest.router, prefix="/api", tags=["ingest"])
 app.include_router(briefing.router, prefix="/api", tags=["briefing"])
+app.include_router(sources.router, prefix="/api", tags=["sources"])
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "db": "sqlite" if IS_SQLITE else "postgres",
+    }

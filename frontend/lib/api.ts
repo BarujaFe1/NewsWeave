@@ -24,9 +24,44 @@ export async function getProfile(userId: number): Promise<UserProfile> {
   return res.json();
 }
 
+export async function updateProfile(
+  userId: number,
+  patch: Partial<Pick<UserProfile, "enabled_categories" | "stoic_quotes" | "tone_preference">>
+): Promise<UserProfile> {
+  const res = await fetch(api(`/api/profile/${userId}`), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error("Erro ao atualizar perfil");
+  return res.json();
+}
+
 export async function getBriefing(userId: number) {
   const res = await fetch(api(`/api/briefing/today?user_id=${userId}`));
   if (!res.ok) throw new Error("Erro ao carregar briefing");
+  return res.json();
+}
+
+export async function getBriefingHistory(userId: number): Promise<
+  { id: number; date: string | null; top_count: number; preview_title: string | null; stoic_quote: string | null }[]
+> {
+  const res = await fetch(api(`/api/briefing/history?user_id=${userId}`));
+  if (!res.ok) throw new Error("Erro ao carregar histórico");
+  return res.json();
+}
+
+export async function getBriefingById(userId: number, briefingId: number) {
+  const res = await fetch(api(`/api/briefing/${briefingId}?user_id=${userId}`));
+  if (!res.ok) throw new Error("Briefing não encontrado");
+  return res.json();
+}
+
+export async function getSources(): Promise<{
+  categories: { id: string; label: string; feeds: string[]; feed_count: number }[];
+}> {
+  const res = await fetch(api("/api/sources"));
+  if (!res.ok) throw new Error("Erro ao carregar fontes");
   return res.json();
 }
 

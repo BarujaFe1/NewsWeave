@@ -117,10 +117,11 @@ A primeira versão será intencionalmente menor, para ser terminável, polida e 
 - Manchetes adicionais úteis (radar).
 - API de histórico de briefings.
 
-### Em breve (ainda sem UI)
+### Também no MVP (UI)
 
-- Seleção e configuração de fontes no frontend.
-- Tela de histórico de briefings.
+- Seleção de categorias/fontes no frontend (`/sources`).
+- Tela de histórico de briefings (`/history`).
+- Demo rápido de onboarding (8 perguntas) além do quiz completo.
 
 ### MVP não inclui
 
@@ -237,10 +238,11 @@ The first version is intentionally smaller so it can be finished, polished and p
 - Additional useful headlines (radar).
 - Briefing history API.
 
-### Coming soon (no UI yet)
+### Also in the MVP (UI)
 
-- Source selection/configuration in the frontend.
-- Briefing history screen.
+- Category/source selection in the frontend (`/sources`).
+- Briefing history screen (`/history`).
+- Quick onboarding demo (8 questions) plus the full quiz.
 
 ### MVP does not include
 

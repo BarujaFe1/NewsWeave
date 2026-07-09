@@ -2,9 +2,15 @@ import json
 import os
 import hashlib
 import feedparser
+import httpx
 from datetime import datetime
 from sqlalchemy.orm import Session
 from app.models.article import Article
+
+USER_AGENT = "NewsWeave/1.0 (+https://newsweave.vercel.app; portfolio-demo)"
+FEED_TIMEOUT = 8.0
+MAX_ENTRIES_PER_FEED = 20
+
 
 def _resolve_sources_path() -> str:
     here = os.path.dirname(__file__)
@@ -35,11 +41,18 @@ def content_hash(text: str) -> str:
 
 
 def fetch_feed(url: str, category: str) -> list[dict]:
-    feed = feedparser.parse(url)
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml, */*"}
+    with httpx.Client(timeout=FEED_TIMEOUT, follow_redirects=True, headers=headers) as client:
+        resp = client.get(url)
+        resp.raise_for_status()
+        feed = feedparser.parse(resp.content)
+
     articles = []
-    for entry in feed.entries[:50]:
+    for entry in feed.entries[:MAX_ENTRIES_PER_FEED]:
         title = entry.get("title", "")
         link = entry.get("link", "")
+        if not title or not link:
+            continue
         summary = entry.get("summary", "") or entry.get("description", "") or ""
         published = entry.get("published_parsed")
         pub_date = datetime(*published[:6]) if published else datetime.now()
@@ -55,9 +68,12 @@ def fetch_feed(url: str, category: str) -> list[dict]:
     return articles
 
 
-def ingest_all_sources(db: Session) -> int:
+def ingest_all_sources(db: Session) -> dict:
     sources = load_sources()
     total = 0
+    feeds_ok = 0
+    feeds_failed: list[dict] = []
+
     for category, urls in sources.items():
         for url in urls:
             try:
@@ -68,6 +84,14 @@ def ingest_all_sources(db: Session) -> int:
                         db.add(Article(**art))
                         total += 1
                 db.commit()
+                feeds_ok += 1
             except Exception as e:
+                db.rollback()
+                feeds_failed.append({"url": url, "category": category, "error": str(e)[:200]})
                 print(f"Erro ao ingerir {url}: {e}")
-    return total
+
+    return {
+        "articles": total,
+        "feeds_ok": feeds_ok,
+        "feeds_failed": feeds_failed,
+    }

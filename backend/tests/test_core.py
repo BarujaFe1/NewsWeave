@@ -40,7 +40,9 @@ from conftest import make_article, make_user
 def test_health(client):
     r = client.get("/api/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body.get("db") in {"sqlite", "postgres"}
 
 
 def test_profile_roundtrip(client):
@@ -353,3 +355,26 @@ def test_briefing_history(client, db_session):
     assert isinstance(hist, list)
     assert len(hist) == 1
     assert hist[0]["top_count"] == 15
+    assert hist[0]["preview_title"]
+    detail = client.get(f"/api/briefing/{hist[0]['id']}?user_id={uid}")
+    assert detail.status_code == 200
+    assert len(detail.json()["top_15"]) == 15
+
+
+def test_sources_catalog(client):
+    r = client.get("/api/sources")
+    assert r.status_code == 200
+    cats = r.json()["categories"]
+    assert len(cats) >= 8
+    assert {c["id"] for c in cats} >= {"economia", "tech", "esportes"}
+
+
+def test_profile_patch_enabled_categories(client):
+    uid = client.post("/api/profile", json={"follow_crypto": True}).json()["id"]
+    patched = client.patch(
+        f"/api/profile/{uid}",
+        json={"enabled_categories": ["economia", "tech"]},
+    )
+    assert patched.status_code == 200
+    body = patched.json()
+    assert set(body["enabled_categories"]) == {"economia", "tech"}
