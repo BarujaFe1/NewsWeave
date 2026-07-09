@@ -114,7 +114,7 @@ A primeira versão será intencionalmente menor, para ser terminável, polida e 
 - Parsing e normalização de artigos.
 - Detecção de duplicatas.
 - Ranking de relevância baseado em regras.
-- Geração de briefing top 10.
+- Geração de briefing top 15.
 - Manchetes adicionais úteis.
 - Histórico de briefings.
 
@@ -230,7 +230,7 @@ The first version is intentionally smaller so it can be finished, polished and p
 - Article parsing and normalization.
 - Duplicate detection.
 - Rule-based relevance ranking.
-- Top 10 briefing generation.
+- Top 15 briefing generation.
 - Additional useful headlines.
 - Briefing history.
 

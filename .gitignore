@@ -6,6 +6,8 @@ node_modules/
 __pycache__/
 *.pyc
 *.egg-info/
+.venv/
+venv/
 npm.log
 npm.err
 uvicorn.log

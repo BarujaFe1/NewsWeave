@@ -10,7 +10,9 @@ export default function Home() {
 
   useEffect(() => {
     const userId = localStorage.getItem("newsweave_user_id");
-    setHasProfile(!!userId);
+    // Defer setState so the effect does not trigger a synchronous cascading render.
+    const t = setTimeout(() => setHasProfile(!!userId), 0);
+    return () => clearTimeout(t);
   }, []);
 
   if (hasProfile === null) {

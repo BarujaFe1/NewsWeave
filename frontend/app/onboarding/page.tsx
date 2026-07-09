@@ -11,8 +11,8 @@ interface Question {
   id: number;
   text: string;
   field: keyof UserProfile;
-  valueIfTrue: any;
-  valueIfFalse: any;
+  valueIfTrue: UserProfile[keyof UserProfile];
+  valueIfFalse: UserProfile[keyof UserProfile];
 }
 
 const QUESTIONS: Question[] = [
@@ -90,41 +90,10 @@ export default function OnboardingPage() {
   const [animating, setAnimating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleAnswer = useCallback(
-    async (answer: boolean) => {
-      if (animating) return;
-      setAnimating(true);
-
-      const q = QUESTIONS[current];
-      const value = answer ? q.valueIfTrue : q.valueIfFalse;
-
-      setProfile((prev) => ({ ...prev, [q.field]: value }));
-
-      setTimeout(() => {
-        setAnimating(false);
-        if (current < QUESTIONS.length - 1) {
-          setCurrent((c) => c + 1);
-        } else {
-          finishProfile();
-        }
-      }, 200);
-    },
-    [current, animating]
-  );
-
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "s" || e.key === "S") handleAnswer(true);
-      if (e.key === "n" || e.key === "N") handleAnswer(false);
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [handleAnswer]);
-
-  async function finishProfile() {
+  const finishProfile = useCallback(async (finalProfile: UserProfile) => {
     setSubmitting(true);
     try {
-      const profileToSend = { ...profile };
+      const profileToSend = { ...finalProfile };
       if (profileToSend.tone_preference !== "casual" && profileToSend.tone_preference !== "formal") {
         profileToSend.tone_preference = "casual";
       }
@@ -135,7 +104,39 @@ export default function OnboardingPage() {
       console.error("Erro ao salvar perfil:", err);
       setSubmitting(false);
     }
-  }
+  }, [router]);
+
+  const handleAnswer = useCallback(
+    async (answer: boolean) => {
+      if (animating) return;
+      setAnimating(true);
+
+      const q = QUESTIONS[current];
+      const value = answer ? q.valueIfTrue : q.valueIfFalse;
+      const nextProfile = { ...profile, [q.field]: value };
+
+      setProfile(nextProfile);
+
+      setTimeout(() => {
+        setAnimating(false);
+        if (current < QUESTIONS.length - 1) {
+          setCurrent((c) => c + 1);
+        } else {
+          void finishProfile(nextProfile);
+        }
+      }, 200);
+    },
+    [current, animating, profile, finishProfile]
+  );
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "s" || e.key === "S") handleAnswer(true);
+      if (e.key === "n" || e.key === "N") handleAnswer(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [handleAnswer]);
 
   if (submitting) {
     return (

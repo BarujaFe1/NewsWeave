@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBriefing, triggerIngest } from "@/lib/api";
 import BriefingCard from "@/components/BriefingCard";
@@ -36,16 +36,7 @@ export default function BriefingPage() {
   const [error, setError] = useState<string | null>(null);
   const [ingesting, setIngesting] = useState(false);
 
-  useEffect(() => {
-    const userId = localStorage.getItem("newsweave_user_id");
-    if (!userId) {
-      router.replace("/");
-      return;
-    }
-    loadBriefing(Number(userId));
-  }, []);
-
-  async function loadBriefing(userId: number) {
+  const loadBriefing = useCallback(async (userId: number) => {
     setLoading(true);
     setError(null);
     try {
@@ -56,7 +47,20 @@ export default function BriefingPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    const userId = localStorage.getItem("newsweave_user_id");
+    if (!userId) {
+      router.replace("/");
+      return;
+    }
+    // Defer so loadBriefing's setState is not synchronous inside the effect.
+    const t = setTimeout(() => {
+      void loadBriefing(Number(userId));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [router, loadBriefing]);
 
   async function handleIngest() {
     const userId = localStorage.getItem("newsweave_user_id");
