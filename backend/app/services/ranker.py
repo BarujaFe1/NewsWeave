@@ -85,15 +85,25 @@ def ignore_list(user: User) -> list[str]:
     return ignored
 
 
-def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[str]) -> float:
+def score_article(
+    article: dict,
+    user: User,
+    bias: dict[str, int],
+    ignore: list[str],
+    *,
+    with_reasons: bool = False,
+):
     score = 100.0
+    reasons: list[str] = ["base 100"]
     cat = (article.get("category") or "").lower()
 
     if cat in ignore:
         score -= 30
+        reasons.append(f"-30 categoria ignorada ({cat})")
 
     if cat in bias:
         score += bias[cat]
+        reasons.append(f"+{bias[cat]} bias {cat}")
 
     title = (article.get("title") or "") + " " + (article.get("summary") or "")
     title_lower = title.lower()
@@ -102,10 +112,12 @@ def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[
     team = user.football_team
     if team and team.lower() in title_lower:
         score += 20
+        reasons.append(f"+20 time ({team})")
     if team:
         for kw in TEAM_KEYWORDS.get(team, []):
             if kw.lower() in title_lower:
                 score += 15
+                reasons.append(f"+15 vocab time ({kw})")
                 break
 
     # Preference-gated keyword bonuses: only the topics the user opted into.
@@ -115,6 +127,7 @@ def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[
         for kw in kws:
             if kw.lower() in title_lower:
                 score += 15
+                reasons.append(f"+15 keyword ({kw})")
                 break
 
     published = article.get("published_at")
@@ -124,7 +137,10 @@ def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[
         now_utc = datetime.now(timezone.utc)
         if now_utc - published_dt.astimezone(timezone.utc) < timedelta(hours=6):
             score += 10
+            reasons.append("+10 recência (<6h)")
 
+    if with_reasons:
+        return score, reasons
     return score
 
 
@@ -161,7 +177,9 @@ def rank_articles_for_user(db: Session, user: User) -> list[dict]:
             "published_at": art.published_at,
             "content_hash": art.content_hash,
         }
-        art_dict["score"] = score_article(art_dict, user, bias, ignore)
+        score, reasons = score_article(art_dict, user, bias, ignore, with_reasons=True)
+        art_dict["score"] = score
+        art_dict["reasons"] = reasons
         scored.append(art_dict)
 
     scored.sort(key=lambda x: x["score"], reverse=True)

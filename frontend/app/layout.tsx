@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NewsWeave — Briefing Diário Personalizado",
+  title: "NewsWeave — Pipeline de briefing diário",
   description:
-    "Briefing diário personalizado a partir de RSS: deduplicação, ranking por regras e leitura clara.",
+    "Curadoria personalizada de notícias: ingestão RSS, deduplicação, ranking por regras explicáveis e briefing diário. FastAPI + Next.js.",
 };
 
 export default function RootLayout({

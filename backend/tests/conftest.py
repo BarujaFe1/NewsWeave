@@ -24,6 +24,7 @@ from app.database import Base, get_db
 from app.models.article import Article  # noqa: F401  (register table on Base)
 from app.models.briefing import Briefing  # noqa: F401
 from app.models.user import User  # noqa: F401
+from app.models.ingest_run import IngestRun  # noqa: F401
 from app.main import app
 
 

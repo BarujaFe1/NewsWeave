@@ -49,7 +49,7 @@ O projeto foi desenvolvido por **Felipe Alirio Baruja** como peça âncora de po
 
 > **Product Thesis**  
 > *Scattered information in. Clear daily briefing out.*  
-> Escolha preferências e categorias. Receba um briefing diário personalizado, estruturado e confiável — sem LLM na V1, com ranking determinístico e explicável.
+> Escolha preferências e categorias. Receba um briefing diário personalizado, estruturado e **explicável** — sem LLM na V1, com ranking determinístico, reasons por item, corpus de avaliação e painel de saúde da ingestão.
 
 ---
 
@@ -218,6 +218,12 @@ UI de categorias (`/sources`) e histórico (`/history`) com API de detalhe por b
 ### Demo offline + deploy
 Seed determinístico sem rede; produção em Vercel (Next.js + FastAPI Services) com Postgres.
 
+### Observabilidade do pipeline
+Tela `/pipeline` + `GET /api/pipeline/health`: última ingestão, feeds ok/falha, artigos por categoria, engine do banco.
+
+### Avaliação de qualidade (dedup/ranking)
+Corpus rotulado em `backend/eval/corpus.json`; rode `python scripts/run_eval.py` ou `pytest tests/test_eval_corpus.py`.
+
 ---
 
 ## 🛠️ Stack / Tecnologias
@@ -250,19 +256,20 @@ NewsWeave/
 │   ├── components/           # BriefingCard, QuizCard, TagBadge, ...
 │   └── lib/                  # api.ts, profile.ts
 │
-├── backend/                  # FastAPI
+├── backend/
 │   ├── app/
-│   │   ├── routers/          # profile, ingest, briefing, sources
+│   │   ├── routers/          # profile, ingest, briefing, sources, pipeline
 │   │   ├── services/         # ingestor, deduplicator, ranker, generator
-│   │   └── models/           # User, Article, Briefing
-│   ├── data/sources.json     # catálogo RSS (cópia para deploy)
-│   └── tests/                # pytest
+│   │   └── models/           # User, Article, Briefing, IngestRun
+│   ├── eval/                 # corpus + métricas dedup/ranking
+│   ├── data/sources.json
+│   └── tests/
 │
-├── data/sources.json         # fonte da verdade dos feeds
-├── scripts/                  # seed_demo, seed_sources, test_flow
-├── assets/                   # ícone, hero e screenshots
-├── vercel.json               # Services: frontend + backend
-├── start.bat                 # launcher Windows
+├── data/sources.json
+├── scripts/                  # seed_demo, run_eval, test_flow
+├── docs/
+├── assets/
+├── vercel.json
 └── README.md
 ```
 
@@ -368,6 +375,14 @@ npm run build
 python scripts/test_flow.py
 ```
 
+### Avaliação de dedup/ranking
+```bash
+python scripts/run_eval.py
+```
+
+### Walkthrough de demo
+Veja [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) (3–5 min).
+
 ---
 
 ## 🛡️ Escopo, ética e limites
@@ -382,8 +397,8 @@ python scripts/test_flow.py
 
 ## 🧭 Roadmap do Produto
 
-* **Feito:** pipeline ingest → dedup → rank → briefing; quiz; seed offline; testes; deploy Vercel; histórico; fontes; demo rápido; Postgres; CI; refresh de briefing.
-* **Próximo:** reasons legíveis por item no ranking; normalização de URL no dedup; auth leve; Alembic ou remoção da dep.
+* **Feito:** pipeline ingest → dedup → rank → briefing; quiz; seed offline; testes; deploy Vercel; histórico; fontes; demo rápido; Postgres; CI; refresh; **painel `/pipeline`**; **corpus de eval**; **reasons no ranking**.
+* **Próximo:** redeploy alinhado à branch; auth leve; normalização URL ainda mais agressiva; screenshot dedicado do pipeline.
 
 ---
 
@@ -427,8 +442,12 @@ O NewsWeave demonstra:
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Arquitetura |
 | [`docs/TECHNICAL_DECISIONS.md`](./docs/TECHNICAL_DECISIONS.md) | Decisões / ADRs |
 | [`docs/TESTING.md`](./docs/TESTING.md) | Testes |
+| [`docs/EVALUATION.md`](./docs/EVALUATION.md) | Corpus dedup/ranking |
 | [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | Vercel + local |
-| [`docs/HANDOFF.md`](./docs/HANDOFF.md) | Handoff desta revisão |
+| [`docs/DEMO_WALKTHROUGH.md`](./docs/DEMO_WALKTHROUGH.md) | Roteiro 3–5 min |
+| [`docs/PORTFOLIO_HANDOFF.md`](./docs/PORTFOLIO_HANDOFF.md) | Handoff S-tier |
+| [`docs/HANDOFF.md`](./docs/HANDOFF.md) | Handoff quality pass |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Release notes |
 
 ---
 

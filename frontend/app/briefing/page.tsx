@@ -7,7 +7,7 @@ import BriefingCard from "@/components/BriefingCard";
 import TagBadge from "@/components/TagBadge";
 import StoicQuote from "@/components/StoicQuote";
 import SkeletonBriefing from "@/components/SkeletonBriefing";
-import { Sparkles, RefreshCw, ExternalLink, CalendarDays, Radio } from "lucide-react";
+import { Sparkles, RefreshCw, ExternalLink, CalendarDays, Radio, Activity } from "lucide-react";
 
 interface BriefingData {
   greeting: string;
@@ -21,6 +21,7 @@ interface BriefingData {
     category: string;
     source: string;
     relevance_score: number;
+    reasons?: string[];
   }[];
   radar: {
     title: string;
@@ -149,6 +150,13 @@ export default function BriefingPage() {
             </h1>
             <div className="flex items-center gap-3">
               <button
+                onClick={() => router.push("/pipeline")}
+                className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
+                aria-label="Abrir saúde do pipeline de ingestão"
+              >
+                <Activity className="w-3.5 h-3.5" /> Pipeline
+              </button>
+              <button
                 onClick={() => router.push("/history")}
                 className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
                 aria-label="Abrir histórico de briefings"
@@ -236,6 +244,7 @@ export default function BriefingPage() {
                   source={article.source || ""}
                   link={article.link}
                   relevanceScore={article.relevance_score}
+                  reasons={article.reasons}
                 />
               ))}
             </div>

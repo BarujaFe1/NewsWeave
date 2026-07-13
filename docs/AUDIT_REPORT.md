@@ -10,8 +10,9 @@
 
 NewsWeave já era um MVP forte (RSS → dedup → ranking → briefing + Next.js + Vercel/Postgres). Esta passagem corrigiu **bugs de produto** que quebravam a demo ao vivo (cache do briefing no mesmo dia após ingest/fontes), falhas de personalização no quiz, cores de tags, UX de loading/erro, e fechou lacunas de portfólio (`docs/`, CI, `.env.example`, testes novos).
 
-**Nota atual:** **8.6 / 10**  
-**Nota anterior estimada:** ~7.2 / 10 (produto bom; refresh e packaging incompletos)
+**Nota atual:** **9.1 / 10** (S-tier pass: pipeline health + eval corpus + reasons)  
+**Nota quality pass anterior:** 8.6 / 10  
+**Bloqueio para 9.5+:** redeploy público alinhado à branch + screenshot `/pipeline` + auth leve (opcional)
 
 ---
 

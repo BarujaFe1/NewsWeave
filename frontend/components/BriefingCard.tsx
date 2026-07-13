@@ -10,6 +10,7 @@ interface BriefingCardProps {
   source: string;
   link: string;
   relevanceScore: number;
+  reasons?: string[];
 }
 
 export default function BriefingCard({
@@ -20,7 +21,10 @@ export default function BriefingCard({
   source,
   link,
   relevanceScore,
+  reasons = [],
 }: BriefingCardProps) {
+  const shownReasons = reasons.filter((r) => r !== "base 100").slice(0, 3);
+
   return (
     <article
       className="rounded-2xl p-5 transition-all duration-200"
@@ -51,6 +55,11 @@ export default function BriefingCard({
           <p className="text-sm text-[#A0A0A0] leading-relaxed mb-3 line-clamp-3">
             {context}
           </p>
+          {shownReasons.length > 0 && (
+            <p className="text-[11px] text-[#666] mb-3 leading-relaxed" title={reasons.join(" · ")}>
+              Por quê: {shownReasons.join(" · ")}
+            </p>
+          )}
           <div className="flex items-center justify-between text-xs text-[#666]">
             <span>{source}</span>
             <div className="flex items-center gap-3">

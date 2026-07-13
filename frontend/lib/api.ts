@@ -69,8 +69,39 @@ export async function getSources(): Promise<{
   return res.json();
 }
 
+export async function getPipelineHealth(): Promise<{
+  status: string;
+  checked_at: string;
+  db: string;
+  catalog: { category_count: number; feed_count: number; categories: string[] };
+  articles: { total: number; by_category: Record<string, number> };
+  users: number;
+  briefings: number;
+  last_ingest: {
+    id: number;
+    started_at: string | null;
+    finished_at: string | null;
+    duration_ms: number;
+    articles_added: number;
+    feeds_ok: number;
+    feeds_failed_count: number;
+    feeds_failed: { url: string; category: string; error: string }[];
+    feeds_total: number;
+    success_rate: number | null;
+    note: string | null;
+  } | null;
+  recent_ingests: unknown[];
+}> {
+  const res = await fetch(api("/api/pipeline/health"));
+  if (!res.ok) throw new Error("Erro ao carregar saúde do pipeline");
+  return res.json();
+}
+
 export async function triggerIngest() {
   const res = await fetch(api("/api/ingest"), { method: "POST" });
-  if (!res.ok) throw new Error("Erro na ingestão");
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(detail || "Erro na ingestão");
+  }
   return res.json();
 }

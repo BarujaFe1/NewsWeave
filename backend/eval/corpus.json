@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "description": "Labeled corpus to evaluate NewsWeave deduplication and rule-based ranking. Used by pytest and scripts/run_eval.py.",
+  "dedup_pairs": [
+    {
+      "id": "dup_bitcoin_near",
+      "title_a": "Bitcoin rompe barreira dos US$ 100 mil com entrada de fundos institucionais",
+      "title_b": "Bitcoin rompe a barreira dos US$ 100 mil após entrada de fundos institucionais",
+      "should_duplicate": true
+    },
+    {
+      "id": "dup_selic_near",
+      "title_a": "BC mantém Selic em 10,75% e sinaliza paciência ante incerteza fiscal",
+      "title_b": "BC mantém Selic em 10,75% e sinaliza paciência diante da incerteza fiscal",
+      "should_duplicate": true
+    },
+    {
+      "id": "dup_gta_near",
+      "title_a": "Rockstar confirma trailer final de GTA VI antes do lançamento de 2026",
+      "title_b": "Rockstar confirma o trailer final de GTA VI antes do lançamento em 2026",
+      "should_duplicate": true
+    },
+    {
+      "id": "distinct_crypto_vs_selic",
+      "title_a": "Bitcoin rompe barreira dos US$ 100 mil com entrada de fundos institucionais",
+      "title_b": "BC mantém Selic em 10,75% e sinaliza paciência ante incerteza fiscal",
+      "should_duplicate": false
+    },
+    {
+      "id": "distinct_ai_vs_football",
+      "title_a": "Nova geração de modelos de IA chega: GPT e Claude disputam liderança",
+      "title_b": "Corinthians vence clássico e Yuri Alberto balança as redes no fim",
+      "should_duplicate": false
+    },
+    {
+      "id": "distinct_health_vs_games",
+      "title_a": "Ozempic e GLP-1 mantêm peso em longo prazo, aponta estudo de longevidade",
+      "title_b": "Elden Ring ganha DLC e Baldur's Gate 3 adia sequência de RPG",
+      "should_duplicate": false
+    },
+    {
+      "id": "dup_stf_near",
+      "title_a": "STF forma maioria para manter prisão de investigado por golpe",
+      "title_b": "STF forma maioria para manter a prisão de investigado por golpe",
+      "should_duplicate": true
+    },
+    {
+      "id": "distinct_local_vs_mundo",
+      "title_a": "São Carlos sedia congresso de BioTech com startups e universidades",
+      "title_b": "Conferência global discute regulação de IA e segurança digital",
+      "should_duplicate": false
+    }
+  ],
+  "ranking_cases": [
+    {
+      "id": "crypto_investor",
+      "profile": {
+        "name": "Crypto Case",
+        "follow_crypto": true,
+        "follow_stocks": true,
+        "follow_macro": true,
+        "follow_ai": false,
+        "follow_football": false,
+        "enabled_categories": ["economia", "tech", "mundo", "saude", "politica", "games", "esportes", "local_sp"]
+      },
+      "articles": [
+        {"title": "Bitcoin rompe barreira dos US$ 100 mil com entrada de fundos institucionais", "summary": "ETFs spot e capitalização recorde.", "category": "economia", "hours_ago": 2},
+        {"title": "Solana lidera altcoins com alta de 30% e memecoin dispara volume", "summary": "Narrativa degen volta.", "category": "economia", "hours_ago": 3},
+        {"title": "Corinthians vence clássico e Yuri Alberto balança as redes no fim", "summary": "Vitória em casa.", "category": "esportes", "hours_ago": 1},
+        {"title": "Festival de cinema toma as ruas com programação gratuita", "summary": "Cultura local.", "category": "local_sp", "hours_ago": 4},
+        {"title": "BC mantém Selic em 10,75% e sinaliza paciência ante incerteza fiscal", "summary": "Copom.", "category": "economia", "hours_ago": 5}
+      ],
+      "expect_top_contains_any": ["Bitcoin", "Solana", "Selic"],
+      "expect_not_first": ["Festival de cinema"]
+    },
+    {
+      "id": "corinthians_fan",
+      "profile": {
+        "name": "Timao Case",
+        "follow_football": true,
+        "football_team": "Corinthians",
+        "follow_crypto": false,
+        "follow_ai": false,
+        "enabled_categories": ["economia", "tech", "mundo", "saude", "politica", "games", "esportes", "local_sp"]
+      },
+      "articles": [
+        {"title": "Corinthians vence clássico e Yuri Alberto balança as redes no fim", "summary": "Timão sobe na tabela.", "category": "esportes", "hours_ago": 1},
+        {"title": "Mosqueto: contratação do meio-campo anima torcida do Corinthians", "summary": "Garro completa o passe.", "category": "esportes", "hours_ago": 2},
+        {"title": "Bitcoin rompe barreira dos US$ 100 mil com entrada de fundos institucionais", "summary": "Cripto.", "category": "economia", "hours_ago": 2},
+        {"title": "Nova geração de modelos de IA chega: GPT e Claude disputam liderança", "summary": "Benchmarks.", "category": "tech", "hours_ago": 3}
+      ],
+      "expect_top_contains_any": ["Corinthians", "Yuri Alberto", "Mosqueto"],
+      "expect_first_contains_any": ["Corinthians", "Yuri", "Mosqueto"]
+    },
+    {
+      "id": "ai_enthusiast",
+      "profile": {
+        "name": "AI Case",
+        "follow_ai": true,
+        "tech_enthusiast": true,
+        "follow_crypto": false,
+        "follow_football": false,
+        "enabled_categories": ["economia", "tech", "mundo", "saude", "politica", "games", "esportes", "local_sp"]
+      },
+      "articles": [
+        {"title": "Nova geração de modelos de IA chega: GPT e Claude disputam liderança", "summary": "Machine learning avança.", "category": "tech", "hours_ago": 1},
+        {"title": "Inteligência Artificial embarcada transforma a experiência em smartphones", "summary": "On-device.", "category": "tech", "hours_ago": 2},
+        {"title": "Corinthians vence clássico e Yuri Alberto balança as redes no fim", "summary": "Futebol.", "category": "esportes", "hours_ago": 1},
+        {"title": "Bitcoin rompe barreira dos US$ 100 mil com entrada de fundos institucionais", "summary": "Cripto.", "category": "economia", "hours_ago": 3}
+      ],
+      "expect_top_contains_any": ["IA", "Inteligência Artificial", "GPT"],
+      "expect_not_first": ["Corinthians"]
+    }
+  ]
+}

@@ -70,6 +70,7 @@ def build_briefing(db: Session, user: User) -> dict:
             "source": art["source"],
             "published_at": art["published_at"].isoformat() if art["published_at"] else None,
             "relevance_score": round(art["score"], 1),
+            "reasons": art.get("reasons") or [],
         })
 
     radar = []

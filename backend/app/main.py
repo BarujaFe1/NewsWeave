@@ -5,7 +5,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import SessionLocal, ensure_schema, IS_SQLITE
-from app.routers import profile, ingest, briefing, sources
+from app.routers import profile, ingest, briefing, sources, pipeline
+from app.models.ingest_run import IngestRun  # noqa: F401 — register metadata
+from app.models.article import Article  # noqa: F401
+from app.models.briefing import Briefing  # noqa: F401
+from app.models.user import User  # noqa: F401
 
 
 def _cors_origins() -> list[str]:
@@ -119,6 +123,7 @@ app.include_router(profile.router, prefix="/api", tags=["profile"])
 app.include_router(ingest.router, prefix="/api", tags=["ingest"])
 app.include_router(briefing.router, prefix="/api", tags=["briefing"])
 app.include_router(sources.router, prefix="/api", tags=["sources"])
+app.include_router(pipeline.router, prefix="/api", tags=["pipeline"])
 
 
 @app.get("/api/health")
@@ -126,4 +131,6 @@ def health():
     return {
         "status": "ok",
         "db": "sqlite" if IS_SQLITE else "postgres",
+        "service": "newsweave-api",
+        "version": "1.1.0",
     }

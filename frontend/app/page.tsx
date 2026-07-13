@@ -39,9 +39,9 @@ export default function Home() {
         </div>
         <h1 className="text-3xl font-bold text-[#F5F5F5] mb-3">NewsWeave</h1>
         <p className="text-[#A0A0A0] text-sm leading-relaxed mb-8">
-          Seu briefing diário personalizado. Feito sob medida para você.
+          Pipeline de curadoria: RSS → deduplicação → ranking por regras → briefing diário.
           <br />
-          Escolha o caminho completo ou um demo rápido.
+          Feito para demonstrar produto de dados explicável — não só mais um feed.
         </p>
         <div className="flex flex-col gap-3 items-stretch">
           <button
