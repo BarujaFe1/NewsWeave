@@ -4,16 +4,27 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 from app.models.briefing import Briefing
-from app.services.generator import build_briefing, shape_briefing_response
+from app.services.generator import build_briefing, shape_briefing_response, invalidate_today_briefing
 
 router = APIRouter()
 
 
 @router.get("/briefing/today")
-def get_today_briefing(user_id: int = Query(...), db: Session = Depends(get_db)):
+def get_today_briefing(
+    user_id: int = Query(...),
+    refresh: bool = Query(
+        False,
+        description="Rebuild today's briefing (e.g. after ingest or source change)",
+    ),
+    db: Session = Depends(get_db),
+):
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    if refresh:
+        invalidate_today_briefing(db, user_id)
+        return build_briefing(db, user)
 
     # Idempotency: if a briefing already exists for today (UTC calendar date),
     # reuse it instead of creating a new one on every call.

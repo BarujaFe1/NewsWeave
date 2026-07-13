@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 from app.models.article import Article
 from app.models.user import User
@@ -35,7 +35,13 @@ MIN_RECENT_CANDIDATES = 30
 
 def category_bias(user: User) -> dict[str, int]:
     bias: dict[str, int] = {}
-    if user.follow_football or user.follow_tennis or user.follow_formula1 or user.follow_esports:
+    if (
+        user.follow_football
+        or user.follow_tennis
+        or user.follow_formula1
+        or user.follow_esports
+        or getattr(user, "follow_us_sports", False)
+    ):
         bias["esportes"] = 30
     if user.follow_stf or user.follow_brasilia:
         bias["politica"] = 30
@@ -55,7 +61,13 @@ def category_bias(user: User) -> dict[str, int]:
 
 def ignore_list(user: User) -> list[str]:
     ignored: list[str] = []
-    if not (user.follow_football or user.follow_tennis or user.follow_formula1 or user.follow_esports):
+    if not (
+        user.follow_football
+        or user.follow_tennis
+        or user.follow_formula1
+        or user.follow_esports
+        or getattr(user, "follow_us_sports", False)
+    ):
         ignored.append("esportes")
     if not (user.follow_stf or user.follow_brasilia):
         ignored.append("politica")
@@ -107,9 +119,10 @@ def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[
 
     published = article.get("published_at")
     if published:
-        # feedparser stores naive UTC; compare against naive local now for the demo.
-        published_dt = published.replace(tzinfo=None) if published.tzinfo else published
-        if datetime.now() - published_dt < timedelta(hours=6):
+        # Compare in UTC. Naive datetimes from feedparser are treated as UTC.
+        published_dt = published if published.tzinfo else published.replace(tzinfo=timezone.utc)
+        now_utc = datetime.now(timezone.utc)
+        if now_utc - published_dt.astimezone(timezone.utc) < timedelta(hours=6):
             score += 10
 
     return score
@@ -118,7 +131,7 @@ def score_article(article: dict, user: User, bias: dict[str, int], ignore: list[
 def _candidate_articles(db: Session) -> list[Article]:
     """Prefer articles published within the recent window; fall back to all
     when the window is too sparse so the demo never renders an empty briefing."""
-    window_start = datetime.now() - timedelta(hours=RECENT_WINDOW_HOURS)
+    window_start = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=RECENT_WINDOW_HOURS)
     recent = db.query(Article).filter(Article.published_at >= window_start).all()
     if len(recent) >= MIN_RECENT_CANDIDATES:
         return recent

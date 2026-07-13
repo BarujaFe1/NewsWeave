@@ -42,8 +42,12 @@ export default function BriefingPage() {
     try {
       const data = await getBriefing(userId);
       setBriefing(data);
-    } catch {
-      setError("Nenhum briefing disponível ainda. Clique em 'Buscar Notícias' para gerar.");
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Não foi possível carregar o briefing.";
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -66,11 +70,15 @@ export default function BriefingPage() {
     const userId = localStorage.getItem("newsweave_user_id");
     if (!userId) return;
     setIngesting(true);
+    setError(null);
     try {
       await triggerIngest();
-      await loadBriefing(Number(userId));
-    } catch {
-      setError("Erro ao buscar notícias. Tente novamente.");
+      // Force rebuild so new articles appear even if a same-day briefing exists.
+      const data = await getBriefing(Number(userId), { refresh: true });
+      setBriefing(data);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao buscar notícias. Tente novamente.";
+      setError(msg);
     } finally {
       setIngesting(false);
     }
@@ -143,18 +151,21 @@ export default function BriefingPage() {
               <button
                 onClick={() => router.push("/history")}
                 className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
+                aria-label="Abrir histórico de briefings"
               >
                 <CalendarDays className="w-3.5 h-3.5" /> Histórico
               </button>
               <button
                 onClick={() => router.push("/sources")}
                 className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors inline-flex items-center gap-1"
+                aria-label="Gerenciar fontes e categorias"
               >
                 <Radio className="w-3.5 h-3.5" /> Fontes
               </button>
               <button
                 onClick={handleReset}
                 className="text-xs text-[#666] hover:text-[#A0A0A0] transition-colors"
+                aria-label="Criar novo perfil"
               >
                 Novo perfil
               </button>
@@ -192,20 +203,43 @@ export default function BriefingPage() {
           <h2 className="text-lg font-semibold text-[#F5F5F5] mb-4 flex items-center gap-2">
             <span className="text-[#FF9F0A]">🔥</span> TOP 15 DO DIA
           </h2>
-          <div className="space-y-3">
-            {briefing.top_15.map((article) => (
-              <BriefingCard
-                key={`${article.rank}-${article.link}`}
-                rank={article.rank}
-                tags={[article.category || "outros"]}
-                title={article.title}
-                context={article.summary || ""}
-                source={article.source || ""}
-                link={article.link}
-                relevanceScore={article.relevance_score}
-              />
-            ))}
-          </div>
+          {briefing.top_15.length === 0 ? (
+            <div
+              className="rounded-2xl p-6 text-center"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
+            >
+              <p className="text-sm text-[#A0A0A0] mb-4">
+                Ainda não há artigos ranqueados. Busque notícias ou rode o seed demo offline.
+              </p>
+              <button
+                onClick={handleIngest}
+                disabled={ingesting}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium disabled:opacity-40"
+                style={{ background: "#0A84FF", color: "#fff" }}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${ingesting ? "animate-spin" : ""}`} />
+                {ingesting ? "Atualizando..." : "Atualizar notícias"}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {briefing.top_15.map((article) => (
+                <BriefingCard
+                  key={`${article.rank}-${article.link}`}
+                  rank={article.rank}
+                  tags={[article.category || "outros"]}
+                  title={article.title}
+                  context={article.summary || ""}
+                  source={article.source || ""}
+                  link={article.link}
+                  relevanceScore={article.relevance_score}
+                />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Radar */}
@@ -213,6 +247,9 @@ export default function BriefingPage() {
           <h2 className="text-lg font-semibold text-[#F5F5F5] mb-4 flex items-center gap-2">
             <span className="text-[#0A84FF]">📡</span> RADAR RÁPIDO
           </h2>
+          {briefing.radar.length === 0 ? (
+            <p className="text-sm text-[#666]">Sem itens no radar ainda.</p>
+          ) : (
           <div className="space-y-4">
             {Object.entries(groupRadarByCategory()).map(([category, items]) => (
               <div key={category}>
@@ -239,6 +276,7 @@ export default function BriefingPage() {
               </div>
             ))}
           </div>
+          )}
         </section>
 
         {/* Footer */}

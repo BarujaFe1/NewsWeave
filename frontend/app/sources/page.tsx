@@ -73,7 +73,14 @@ export default function SourcesPage() {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-[#0A0A0A]" />;
+    return (
+      <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center px-6">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-[#0A84FF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm text-[#A0A0A0]">Carregando fontes...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -143,7 +150,7 @@ export default function SourcesPage() {
           {saving ? "Salvando..." : saved ? "Salvo ✓" : "Salvar preferências"}
         </button>
         <p className="text-xs text-[#666] text-center mt-3">
-          O próximo briefing respeitará as categorias ativas.
+          Ao salvar, o briefing de hoje é regenerado com as categorias ativas.
         </p>
       </div>
     </div>

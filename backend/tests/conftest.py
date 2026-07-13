@@ -109,6 +109,7 @@ def make_user(**overrides):
         follow_tennis=False,
         follow_formula1=False,
         follow_esports=False,
+        follow_us_sports=False,
         follow_biotech=False,
         follow_reits=False,
         stoic_quotes=False,

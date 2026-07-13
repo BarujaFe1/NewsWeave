@@ -31,6 +31,7 @@ export interface UserProfile {
   follow_tennis: boolean;
   follow_formula1: boolean;
   follow_esports: boolean;
+  follow_us_sports: boolean;
   political_lean: "right" | "left" | "center" | "none";
   follow_brasilia: boolean;
   follow_stf: boolean;
@@ -81,6 +82,7 @@ export function defaultProfile(): UserProfile {
     follow_tennis: false,
     follow_formula1: false,
     follow_esports: false,
+    follow_us_sports: false,
     political_lean: "none",
     follow_brasilia: false,
     follow_stf: false,

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import engine, Base, SessionLocal, ensure_schema, IS_SQLITE
+from app.database import SessionLocal, ensure_schema, IS_SQLITE
 from app.routers import profile, ingest, briefing, sources
 
 

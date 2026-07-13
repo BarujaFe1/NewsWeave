@@ -1,9 +1,33 @@
 import random
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.models.briefing import Briefing
 from app.services.ranker import rank_articles_for_user
+
+
+def invalidate_today_briefing(db: Session, user_id: int) -> int:
+    """Delete today's UTC briefing so the next build reflects fresh data/prefs."""
+    today_utc = datetime.now(timezone.utc).date()
+    rows = (
+        db.query(Briefing)
+        .filter(Briefing.user_id == user_id)
+        .order_by(Briefing.date.desc())
+        .all()
+    )
+    deleted = 0
+    for b in rows:
+        if not b.date:
+            continue
+        d = b.date
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        if d.date() == today_utc:
+            db.delete(b)
+            deleted += 1
+    if deleted:
+        db.commit()
+    return deleted
 
 STOIC_QUOTES = [
     "A sorte favorece a mente preparada. — Sêneca",

@@ -22,7 +22,7 @@ const QUESTIONS: Question[] = [
   { id: 4, text: "Acompanha o tênis brasileiro (ex: João Fonseca)?", field: "follow_tennis", valueIfTrue: true, valueIfFalse: false },
   { id: 5, text: "Acompanha Fórmula 1?", field: "follow_formula1", valueIfTrue: true, valueIfFalse: false },
   { id: 6, text: "Acompanha e-sports (CBLOL, League of Legends, CS2)?", field: "follow_esports", valueIfTrue: true, valueIfFalse: false },
-  { id: 7, text: "Acompanha esportes americanos (NBA, NFL)?", field: "follow_tennis", valueIfTrue: true, valueIfFalse: false },
+  { id: 7, text: "Acompanha esportes americanos (NBA, NFL)?", field: "follow_us_sports", valueIfTrue: true, valueIfFalse: false },
   { id: 8, text: "Quer saber quando times rivais passam vergonha?", field: "follow_football", valueIfTrue: true, valueIfFalse: false },
   { id: 9, text: "Você acompanha política brasileira de perto?", field: "follow_brasilia", valueIfTrue: true, valueIfFalse: false },
   { id: 10, text: "Tem interesse em atualizações do STF e embates jurídicos?", field: "follow_stf", valueIfTrue: true, valueIfFalse: false },
@@ -84,9 +84,11 @@ function OnboardingInner() {
   const [current, setCurrent] = useState(0);
   const [animating, setAnimating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const finishProfile = useCallback(async (finalProfile: UserProfile) => {
     setSubmitting(true);
+    setSubmitError(null);
     try {
       const profileToSend = { ...finalProfile };
       if (profileToSend.tone_preference !== "casual" && profileToSend.tone_preference !== "formal") {
@@ -100,6 +102,7 @@ function OnboardingInner() {
       router.replace("/briefing");
     } catch (err) {
       console.error("Erro ao salvar perfil:", err);
+      setSubmitError("Não foi possível salvar seu perfil. Verifique se a API está no ar e tente de novo.");
       setSubmitting(false);
     }
   }, [router, isQuick]);
@@ -142,6 +145,34 @@ function OnboardingInner() {
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-[#0A84FF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-[#A0A0A0] text-sm">Montando seu perfil...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (submitError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[#0A0A0A] px-6">
+        <div
+          className="rounded-3xl p-8 max-w-md w-full text-center"
+          style={{
+            background: "rgba(255, 255, 255, 0.04)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+          }}
+          role="alert"
+        >
+          <h2 className="text-xl font-semibold text-[#F5F5F5] mb-2">Falha ao salvar</h2>
+          <p className="text-sm text-[#A0A0A0] mb-6">{submitError}</p>
+          <button
+            onClick={() => {
+              setSubmitError(null);
+              void finishProfile(profile);
+            }}
+            className="inline-flex items-center justify-center px-5 py-3 rounded-2xl text-sm font-semibold"
+            style={{ background: "#0A84FF", color: "#fff" }}
+          >
+            Tentar novamente
+          </button>
         </div>
       </div>
     );

@@ -378,3 +378,66 @@ def test_profile_patch_enabled_categories(client):
     assert patched.status_code == 200
     body = patched.json()
     assert set(body["enabled_categories"]) == {"economia", "tech"}
+
+
+def test_briefing_refresh_rebuilds_same_day(client, db_session):
+    for i, title in enumerate(_BRIEFING_TITLES):
+        db_session.add(make_article(
+            title=title,
+            summary="",
+            category="economia",
+            link=f"https://demo.newsweave.local/r{i}.html",
+            hours_ago=2,
+        ))
+    db_session.commit()
+    uid = client.post(
+        "/api/profile",
+        json={"name": "Refresh", "follow_crypto": True, "follow_stocks": True, "follow_macro": True},
+    ).json()["id"]
+
+    first = client.get(f"/api/briefing/today?user_id={uid}")
+    assert first.status_code == 200
+    assert db_session.query(Briefing).filter(Briefing.user_id == uid).count() == 1
+
+    refreshed = client.get(f"/api/briefing/today?user_id={uid}&refresh=true")
+    assert refreshed.status_code == 200
+    # Still a single "today" briefing after invalidate+rebuild
+    assert db_session.query(Briefing).filter(Briefing.user_id == uid).count() == 1
+    assert refreshed.json()["greeting"].startswith("Bom dia, Refresh")
+
+
+def test_category_patch_invalidates_today_briefing(client, db_session):
+    for i, title in enumerate(_BRIEFING_TITLES):
+        db_session.add(make_article(
+            title=title,
+            summary="",
+            category="economia",
+            link=f"https://demo.newsweave.local/c{i}.html",
+            hours_ago=2,
+        ))
+    db_session.commit()
+    uid = client.post(
+        "/api/profile",
+        json={"name": "Cats", "follow_crypto": True, "follow_stocks": True, "follow_macro": True},
+    ).json()["id"]
+    client.get(f"/api/briefing/today?user_id={uid}")
+    assert db_session.query(Briefing).filter(Briefing.user_id == uid).count() == 1
+
+    client.patch(f"/api/profile/{uid}", json={"enabled_categories": ["economia"]})
+    assert db_session.query(Briefing).filter(Briefing.user_id == uid).count() == 0
+
+    rebuilt = client.get(f"/api/briefing/today?user_id={uid}")
+    assert rebuilt.status_code == 200
+    assert db_session.query(Briefing).filter(Briefing.user_id == uid).count() == 1
+
+
+def test_us_sports_flag_biases_esportes(db_session):
+    u = make_user(follow_us_sports=True)
+    assert "esportes" in category_bias(u)
+    assert "esportes" not in ignore_list(u)
+
+
+def test_profile_persists_name(client):
+    uid = client.post("/api/profile", json={"name": "Felipe"}).json()["id"]
+    body = client.get(f"/api/profile/{uid}").json()
+    assert body["name"] == "Felipe"

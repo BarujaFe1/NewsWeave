@@ -18,6 +18,7 @@ class User(Base):
     follow_tennis = Column(Boolean, default=False)
     follow_formula1 = Column(Boolean, default=False)
     follow_esports = Column(Boolean, default=False)
+    follow_us_sports = Column(Boolean, default=False)
 
     political_lean = Column(String, default="none")
     follow_brasilia = Column(Boolean, default=False)

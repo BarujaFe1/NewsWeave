@@ -382,8 +382,8 @@ python scripts/test_flow.py
 
 ## 🧭 Roadmap do Produto
 
-* **Feito:** pipeline ingest → dedup → rank → briefing; quiz; seed offline; testes; deploy Vercel; histórico; fontes; demo rápido; Postgres.
-* **Próximo:** reasons legíveis por item no ranking; normalização de URL no dedup; CI GitHub Actions; claim/Neon permanente; screenshots sociais 1280×640 otimizados.
+* **Feito:** pipeline ingest → dedup → rank → briefing; quiz; seed offline; testes; deploy Vercel; histórico; fontes; demo rápido; Postgres; CI; refresh de briefing.
+* **Próximo:** reasons legíveis por item no ranking; normalização de URL no dedup; auth leve; Alembic ou remoção da dep.
 
 ---
 
@@ -394,7 +394,41 @@ O NewsWeave demonstra:
 - **MVP scoping** honesto (implementado vs planejado);
 - **Full-stack** Next.js 16 + FastAPI + SQLAlchemy;
 - **Deploy real** (Vercel Services + Postgres);
-- **Qualidade** com pytest, lint, typecheck e build de produção.
+- **Qualidade** com pytest, lint, typecheck, build e CI.
+
+### O que este projeto demonstra
+- Ingestão RSS resiliente e idempotente
+- Ranking determinístico personalizado (testável em pytest)
+- UX de briefing (TOP 15 + radar + histórico + fontes)
+- Decisões conscientes: sem LLM na V1, offline seed, Postgres em prod
+
+### Como eu apresentaria em entrevista
+1. Problema: excesso de feeds → zero síntese diária  
+2. Demo: onboarding rápido → TOP 15 com scores  
+3. Engenharia: abrir `ranker.py` e mostrar keywords gated + bias  
+4. Qualidade: `pytest` (idempotência + `refresh=true`) e CI  
+5. Trade-off: explicabilidade vs. geração LLM  
+
+### Trade-offs principais
+| Escolha | Ganho | Custo |
+|---|---|---|
+| Regras vs LLM | Auditável / barato | Sem resumo generativo |
+| Idempotência diária | Menos ruído no DB | Precisa `refresh` após ingest |
+| Sem auth | Demo imediata | `user_id` local adivinhável |
+| Dedup por título | Simples | Sem clustering multi-URL |
+
+---
+
+## 📚 Documentação técnica
+
+| Doc | Conteúdo |
+|---|---|
+| [`docs/AUDIT_REPORT.md`](./docs/AUDIT_REPORT.md) | Auditoria e nota |
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Arquitetura |
+| [`docs/TECHNICAL_DECISIONS.md`](./docs/TECHNICAL_DECISIONS.md) | Decisões / ADRs |
+| [`docs/TESTING.md`](./docs/TESTING.md) | Testes |
+| [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | Vercel + local |
+| [`docs/HANDOFF.md`](./docs/HANDOFF.md) | Handoff desta revisão |
 
 ---
 

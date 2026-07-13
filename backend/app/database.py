@@ -51,11 +51,15 @@ class Base(DeclarativeBase):
 def ensure_schema() -> None:
     """Create missing tables and apply tiny additive migrations for SQLite/Postgres."""
     Base.metadata.create_all(bind=engine)
+    additive_bools = ("follow_us_sports",)
     if IS_SQLITE:
         with engine.begin() as conn:
             cols = {row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()}
             if "enabled_categories" not in cols:
                 conn.execute(text("ALTER TABLE users ADD COLUMN enabled_categories JSON"))
+            for col in additive_bools:
+                if col not in cols:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {col} BOOLEAN DEFAULT 0"))
     elif IS_POSTGRES:
         with engine.begin() as conn:
             conn.execute(
@@ -63,6 +67,10 @@ def ensure_schema() -> None:
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS enabled_categories JSONB"
                 )
             )
+            for col in additive_bools:
+                conn.execute(
+                    text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {col} BOOLEAN DEFAULT FALSE")
+                )
 
 
 def get_db():

@@ -4,15 +4,16 @@ from pydantic import BaseModel, Field
 from app.database import get_db
 from app.models.user import User
 from app.services.categories import (
-    ALL_CATEGORIES,
     default_enabled_categories,
     normalize_categories,
 )
+from app.services.generator import invalidate_today_briefing
 
 router = APIRouter()
 
 
 class UserProfileSchema(BaseModel):
+    name: str = "Assinante"
     location: str = ""
     religion: str | None = None
     music_taste: list[str] = []
@@ -21,6 +22,7 @@ class UserProfileSchema(BaseModel):
     follow_tennis: bool = False
     follow_formula1: bool = False
     follow_esports: bool = False
+    follow_us_sports: bool = False
     political_lean: str = "none"
     follow_brasilia: bool = False
     follow_stf: bool = False
@@ -103,9 +105,16 @@ def update_profile(user_id: int, data: ProfileUpdateSchema, db: Session = Depend
     if "enabled_categories" in updates and updates["enabled_categories"] is not None:
         updates["enabled_categories"] = normalize_categories(updates["enabled_categories"])
 
+    categories_changed = "enabled_categories" in updates
+
     for key, value in updates.items():
         setattr(user, key, value)
 
     db.commit()
     db.refresh(user)
+
+    # Category changes must invalidate today's cached briefing so /sources feels live.
+    if categories_changed:
+        invalidate_today_briefing(db, user_id)
+
     return _serialize_user(user)

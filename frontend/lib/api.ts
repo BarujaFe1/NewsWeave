@@ -37,9 +37,13 @@ export async function updateProfile(
   return res.json();
 }
 
-export async function getBriefing(userId: number) {
-  const res = await fetch(api(`/api/briefing/today?user_id=${userId}`));
-  if (!res.ok) throw new Error("Erro ao carregar briefing");
+export async function getBriefing(userId: number, opts?: { refresh?: boolean }) {
+  const refresh = opts?.refresh ? "&refresh=true" : "";
+  const res = await fetch(api(`/api/briefing/today?user_id=${userId}${refresh}`));
+  if (!res.ok) {
+    if (res.status === 404) throw new Error("Perfil não encontrado. Crie um novo perfil.");
+    throw new Error("Erro ao carregar briefing");
+  }
   return res.json();
 }
 
