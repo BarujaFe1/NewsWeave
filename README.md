@@ -1,450 +1,195 @@
 <div align="center">
-  <img src="./assets/icon.png" alt="NewsWeave Logo" width="120" height="120" />
+  <img src="./icon.png" alt="NewsWeave Logo" width="120" height="120" />
 
   <h1>NewsWeave</h1>
 
-  <p><strong>Curadoria personalizada de notícias que transforma excesso de informação em briefing diário claro.</strong></p>
-  <p><strong>Personalized news curation that turns information overload into a clear daily briefing.</strong></p>
+  <p><strong>Curadoria de notícias: RSS, dedupe, ranking por regras e briefing diário.</strong></p>
+  <p><strong>Personalized news curation: RSS ingest, dedupe, rule-based ranking and a daily briefing.</strong></p>
 
   <p>
-    <a href="#1-visão-geral--overview">PT-BR / English Overview</a> •
-    <a href="#-product-preview">Preview</a> •
-    <a href="#-screenshots">Screenshots</a> •
-    <a href="#️-stack--tecnologias">Stack</a> •
-    <a href="#-arquitetura--architecture">Architecture</a> •
-    <a href="#-quick-start--início-rápido">Quick Start</a> •
-    <a href="#-autor--author">Author</a>
+    <a href="#pt-br">PT-BR</a>
+     · 
+    <a href="#english">English</a>
+     · 
+    <a href="#live-demo">Live Demo</a>
+     · 
+    <a href="#stack">Stack</a>
+     · 
+    <a href="#architecture">Architecture</a>
+     · 
+    <a href="#quick-start">Quick Start</a>
+     · 
+    <a href="#author">Author</a>
   </p>
 
   <p>
-    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-React-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-    <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
-    <img alt="SQLAlchemy" src="https://img.shields.io/badge/SQLAlchemy-ORM-D71F00?style=for-the-badge" />
-    <img alt="RSS Pipeline" src="https://img.shields.io/badge/RSS-Pipeline-F97316?style=for-the-badge" />
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+    <img alt="SQLAlchemy" src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge" />
+    <img alt="Status-Lab%20demo" src="https://img.shields.io/badge/Status-Lab%20demo-22C55E?style=for-the-badge" />
+    <img alt="License-MIT" src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" />
   </p>
 
   <p>
-    <a href="https://newsweave.vercel.app"><strong>🌐 Live Demo</strong></a> •
-    <a href="https://barujafe.vercel.app/"><strong>Portfólio</strong></a> •
-    <a href="https://github.com/BarujaFe1"><strong>GitHub</strong></a> •
+    <a href="https://newsweave.vercel.app"><strong>Live Demo</strong></a>
+     · 
+    <a href="https://github.com/BarujaFe1/NewsWeave"><strong>Repo</strong></a>
+     · 
+    <a href="https://barujafe.vercel.app/"><strong>Portfolio</strong></a>
+     · 
     <a href="https://www.linkedin.com/in/barujafe/"><strong>LinkedIn</strong></a>
   </p>
 </div>
 
-<p align="center">
-  <img src="./assets/hero-cover.png" alt="NewsWeave product overview" width="100%" />
-</p>
-
----
-
-## 1. Visão Geral / Overview
-
-O **NewsWeave** é um produto de curadoria personalizada de notícias criado para transformar excesso de informação em um briefing diário claro, útil e fácil de escanear.
-
-Ele automatiza um fluxo completo de **ingestão RSS, normalização, deduplicação, ranking por regras, geração de briefing e histórico**. Em vez de mais um feed infinito, o NewsWeave entrega uma experiência editorial focada: top 15 do dia + radar por categoria, adaptado ao perfil do usuário.
-
-O projeto foi desenvolvido por **Felipe Alirio Baruja** como peça âncora de portfólio, combinando engenharia full-stack, pipeline de dados textuais e produto com escopo de MVP protegido.
-
-> **Product Thesis**  
-> *Scattered information in. Clear daily briefing out.*  
-> Escolha preferências e categorias. Receba um briefing diário personalizado, estruturado e confiável — sem LLM na V1, com ranking determinístico e explicável.
-
----
-
-## ✨ Product Preview
 
 <p align="center">
-  <img src="./assets/screenshots/03-briefing.png" alt="NewsWeave daily briefing" width="100%" />
+  <img src="./assets/hero-cover.png" alt="NewsWeave overview" width="100%" />
 </p>
 
-O NewsWeave apresenta uma UI dark editorial: greeting, citação estoica opcional, TOP 15 ranqueado, radar agrupado por categoria e ações para atualizar notícias, histórico e fontes.
+> **Lab notice:** rule-based ranking and dedupe — **not** a large-language-model news agency. Offline/demo modes may use fixtures when RSS is unavailable.
 
 ---
 
-## 2. Por que este projeto importa? / Why this project matters
+## PT-BR
 
-* **Ruído é o problema real:** Acompanhar notícias hoje exige abrir várias fontes, comparar coberturas e filtrar a mesma história repetida.
-* **Ranking explicável > magia opaca:** A V1 usa regras determinísticas (categoria, keywords, recência, time) — testáveis, auditáveis e adequadas a portfólio.
-* **MVP terminável:** Escopo protegido: RSS-only, sem scraping HTML, sem chat, sem ML. O que está no README bate com o que está no código.
-* **Demo offline + deploy público:** `seed_demo.py` permite demo sem rede; a versão em produção roda em Vercel com Postgres.
+### Visão geral
+O **NewsWeave** personaliza um briefing diário: ingestão RSS, deduplicação, ranking determinístico por regras e UI Next.js + API FastAPI.
 
----
+### Problema
+Feeds demais, notícias repetidas e zero priorização — a manhã vira scroll infinito sem briefing acionável.
 
-## 🧠 O diferencial do NewsWeave / What makes NewsWeave different
+### Para quem
+Profissionais que querem um **briefing pessoal** a partir de fontes RSS, com regras explícitas (não caixa-preta).
 
-### Português
-O NewsWeave não é um agregador genérico. Ele combina ingestão, deduplicação e ranking personalizado em uma experiência de briefing.
+### Funcionalidades
+- Onboarding de preferências
+- Ingestão RSS (`feedparser`) + dedupe (incl. similaridade)
+- Ranking determinístico / regras
+- Briefing diário, fontes e histórico
+- Demo offline + deploy Vercel
+- `start.bat` no Windows
 
-Ele mostra:
-- quais histórias importam *para você*;
-- score de relevância por item;
-- radar complementar por categoria;
-- histórico de briefings anteriores;
-- controle explícito de categorias/fontes.
-
-### English
-NewsWeave is not a generic aggregator. It combines ingestion, deduplication and personalized ranking into a briefing experience.
-
-It shows:
-- which stories matter *to you*;
-- a relevance score per item;
-- a complementary radar by category;
-- history of previous briefings;
-- explicit category/source control.
+### Escopo e limites (honestos)
+- Não é agregador comercial com direitos de republicação irrestritos — respeite termos das fontes
+- Ranking é **baseado em regras**, não LLM generativo no núcleo documentado
+- Predecessor relacionado: MorningDigestMegaFeed (desktop)
 
 ---
 
-## 🎯 Problema que resolve / The problem it solves
+## English
 
-Quem acompanha notícias com frequência enfrenta:
-- tempo demais pulando entre sites;
-- a mesma história repetida em várias fontes;
-- filtro manual de relevância;
-- falta de um formato diário estruturado;
-- ausência de histórico e preferências persistentes.
+### Overview
+**NewsWeave** builds a daily briefing: RSS ingest, deduplication, deterministic rule-based ranking and a Next.js + FastAPI UI/API.
 
-O **NewsWeave** cria uma camada organizada entre o RSS bruto e a leitura útil do dia.
+### Problem
+Too many feeds, duplicated stories and no prioritization — mornings become infinite scroll without an actionable briefing.
 
----
+### Who it is for
+Professionals who want a **personal briefing** from RSS with explicit rules (not a black box).
 
-## 🧩 Proposta / Analytical Pipeline
+### Features
+- Preference onboarding
+- RSS ingest (`feedparser`) + dedupe (incl. similarity)
+- Deterministic / rule-based ranking
+- Daily briefing, sources and history
+- Offline demo + Vercel deploy
+- Windows `start.bat`
 
-```txt
-Quiz de perfil / Demo rápido
-  ↓
-Preferências + categorias habilitadas
-  ↓
-Ingestão RSS (19 feeds / 8 categorias) ou seed offline
-  ↓
-Normalização de artigos
-  ↓
-Deduplicação (Levenshtein em títulos)
-  ↓
-Ranking determinístico por regras
-  ↓
-Briefing diário (top 15 + radar)
-  ↓
-Histórico persistido + UI dark editorial
-```
+### Scope and honest limits
+- Not a commercial republisher — respect source terms
+- Ranking is **rule-based**, not an LLM core as documented
+- Related predecessor: MorningDigestMegaFeed (desktop)
 
 ---
 
-## 📸 Screenshots
+## Live Demo
+
+| Surface | URL |
+|---|---|
+| **Public lab** | [https://newsweave.vercel.app](https://newsweave.vercel.app) |
+| **GitHub** | see Repo badge above |
+
+**How to try:** complete quick onboarding → open today's briefing → inspect sources/history → compare ranked items.
+
+
+
+## Screenshots
 
 <table>
   <tr>
-    <td width="50%">
-      <img src="./assets/screenshots/01-landing.png" alt="NewsWeave landing" />
-      <br />
-      <sub><strong>Landing</strong> — demo rápido (8 perguntas) ou quiz completo (50).</sub>
-    </td>
-    <td width="50%">
-      <img src="./assets/screenshots/02-onboarding-quick.png" alt="NewsWeave onboarding" />
-      <br />
-      <sub><strong>Onboarding</strong> — quiz binário com atalhos S/N e barra de progresso.</sub>
-    </td>
+    <td width="50%"><img src="./assets/screenshots/01-landing.png" alt="Landing" /><br /><sub><strong>Landing</strong></sub></td>
+    <td width="50%"><img src="./assets/screenshots/02-onboarding-quick.png" alt="Onboarding" /><br /><sub><strong>Onboarding</strong></sub></td>
   </tr>
   <tr>
-    <td width="50%">
-      <img src="./assets/screenshots/03-briefing.png" alt="NewsWeave briefing" />
-      <br />
-      <sub><strong>Briefing</strong> — TOP 15 ranqueado, score, fonte, link e citação estoica.</sub>
-    </td>
-    <td width="50%">
-      <img src="./assets/screenshots/04-sources.png" alt="NewsWeave sources" />
-      <br />
-      <sub><strong>Fontes</strong> — toggle de categorias RSS que entram no ranking.</sub>
-    </td>
+    <td width="50%"><img src="./assets/screenshots/03-briefing.png" alt="Briefing" /><br /><sub><strong>Briefing</strong></sub></td>
+    <td width="50%"><img src="./assets/screenshots/04-sources.png" alt="Sources" /><br /><sub><strong>Sources</strong></sub></td>
   </tr>
   <tr>
-    <td width="50%">
-      <img src="./assets/screenshots/05-history.png" alt="NewsWeave history" />
-      <br />
-      <sub><strong>Histórico</strong> — briefings anteriores com preview e drill-down.</sub>
-    </td>
-    <td width="50%">
-      <img src="./assets/hero-cover.png" alt="NewsWeave radar and cards" />
-      <br />
-      <sub><strong>Experiência editorial</strong> — cards dark, tags por categoria e radar.</sub>
-    </td>
+    <td width="50%"><img src="./assets/screenshots/05-history.png" alt="History" /><br /><sub><strong>History</strong></sub></td>
+    <td width="50%"><img src="./assets/hero-cover.png" alt="Hero" /><br /><sub><strong>Hero</strong></sub></td>
   </tr>
 </table>
 
+
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Web | Next.js (frontend/) |
+| API | FastAPI, SQLAlchemy, feedparser, httpx, Levenshtein |
+| DB | SQLite (lab) / Postgres optional per deps |
+
 ---
 
-## 📌 Estudo de Caso / Case Study
-
-### 📌 Estudo de Caso: Briefing personalizado offline
-Com `scripts/seed_demo.py --with-demo-user`, o banco recebe ~30 artigos sintéticos recentes em 8 categorias. Um perfil com interesse em cripto, IA e Corinthians gera um TOP 15 onde histórias alinhadas sobem de score (bias de categoria + keywords + recência), enquanto categorias desabilitadas em `/sources` saem do ranking.
-
-### 📌 Case Study: Offline personalized briefing
-With `scripts/seed_demo.py --with-demo-user`, the database gets ~30 recent synthetic articles across 8 categories. A profile interested in crypto, AI and Corinthians produces a TOP 15 where matching stories rise in score (category bias + keywords + recency), while categories disabled in `/sources` leave the ranking.
-
----
-
-## 🧭 Visual Story / Jornada do produto
+## Architecture
 
 ```txt
-1. Abrir a landing e escolher Demo rápido ou Quiz completo
-2. Responder preferências (8 ou 50 perguntas)
-3. Ver o briefing do dia (top 15 + radar)
-4. Ajustar categorias em /sources
-5. Atualizar notícias (ingest RSS) ou usar seed offline
-6. Revisitar briefings anteriores em /history
-7. Resetar perfil e repetir o fluxo
+frontend/     Next.js UI
+backend/      FastAPI services + models
+assets/       screenshots / hero
+start.bat     local launcher
 ```
 
----
-
-## ⚙️ Funcionalidades Principais / Core Features
-
-### Onboarding personalizado
-Quiz completo (50) ou demo rápido (8), com persistência de perfil via API.
-
-### Ranking determinístico
-Bias por categoria, keywords gated por preferência, bônus de time e recência (janela 48h com fallback).
-
-### Deduplicação
-Similaridade de títulos com Levenshtein (`ratio > 0.85`) para colapsar coberturas quase idênticas.
-
-### Briefing diário
-TOP 15 + radar, idempotente no mesmo dia UTC, com citação estoica opcional.
-
-### Fontes & Histórico
-UI de categorias (`/sources`) e histórico (`/history`) com API de detalhe por briefing.
-
-### Demo offline + deploy
-Seed determinístico sem rede; produção em Vercel (Next.js + FastAPI Services) com Postgres.
+Flow: RSS → normalize → dedupe → rank → briefing UI.
 
 ---
 
-## 🛠️ Stack / Tecnologias
+## Quick Start
 
-### Frontend
-- **Framework:** Next.js 16 (App Router) & React 19
-- **Linguagem:** TypeScript (strict)
-- **Estilização:** Tailwind CSS v4
-- **Motion / Ícones:** Framer Motion & Lucide
-
-### Backend
-- **Framework API:** FastAPI & Uvicorn (Python 3.12)
-- **ORM:** SQLAlchemy 2.0
-- **Validação:** Pydantic v2
-- **Ingestão:** feedparser + httpx (timeout + User-Agent)
-- **Deduplicação:** python-Levenshtein
-- **Banco:** SQLite (local) / PostgreSQL (produção via `DATABASE_URL`)
-- **Testes:** Pytest (suite hermética in-memory)
-
----
-
-## 🧱 Arquitetura / Architecture
-
-Monorepo simples e desacoplado:
-
-```text
-NewsWeave/
-├── frontend/                 # Next.js 16 (App Router)
-│   ├── app/                  # /, /onboarding, /briefing, /history, /sources
-│   ├── components/           # BriefingCard, QuizCard, TagBadge, ...
-│   └── lib/                  # api.ts, profile.ts
-│
-├── backend/                  # FastAPI
-│   ├── app/
-│   │   ├── routers/          # profile, ingest, briefing, sources
-│   │   ├── services/         # ingestor, deduplicator, ranker, generator
-│   │   └── models/           # User, Article, Briefing
-│   ├── data/sources.json     # catálogo RSS (cópia para deploy)
-│   └── tests/                # pytest
-│
-├── data/sources.json         # fonte da verdade dos feeds
-├── scripts/                  # seed_demo, seed_sources, test_flow
-├── assets/                   # ícone, hero e screenshots
-├── vercel.json               # Services: frontend + backend
-├── start.bat                 # launcher Windows
-└── README.md
-```
-
----
-
-## 🔁 Data Flow Pipeline
-
-```txt
-RSS feeds / Demo seed
-  ↓
-Parse + normalize (title, link, summary, category, published_at)
-  ↓
-Idempotent insert by link
-  ↓
-Candidate window (48h, fallback if sparse)
-  ↓
-Score (category bias / ignore + keywords + team + recency)
-  ↓
-Filter by enabled_categories
-  ↓
-Deduplicate near-duplicate titles
-  ↓
-Persist Briefing (top_15 + radar)
-  ↓
-Next.js UI
-```
-
----
-
-## 🚀 Quick Start / Início Rápido
-
-### Pré-requisitos
-- **Node.js** 18+ (repo validado com Node 24)
-- **Python** 3.12+
-- **Git**
-
-### Opção 1 — Windows (`start.bat`)
-```bat
-start.bat
-```
-Sobe backend em `8001`, frontend em `3000` e abre o navegador.
-
-### Opção 2 — Manual
-
-#### Backend
 ```bash
-git clone https://github.com/BarujaFe1/NewsWeave.git
-cd NewsWeave
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/macOS
-source .venv/bin/activate
-pip install -r backend/requirements.txt
-cd backend
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload
+.\start.bat
 ```
 
-#### Frontend
-```bash
-cd frontend
-npm install
-# opcional: NEXT_PUBLIC_API_URL=http://localhost:8001 em .env.local
-npm run dev
-```
-
-Acesse:
-```txt
-Frontend:  http://localhost:3000
-Backend:   http://localhost:8001
-API Docs:  http://localhost:8001/docs
-Live Demo: https://newsweave.vercel.app
-```
-
-### Demo offline (sem RSS)
-```bash
-python scripts/seed_demo.py --with-demo-user
-```
-Depois complete o onboarding no frontend — o briefing usa os artigos seedados.
-
-Variáveis: veja `.env.example` (`DATABASE_URL`, `NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `SEED_DEMO`).
+Or manual API + `frontend` (`npm install && npm run dev`) with `NEXT_PUBLIC_API_URL` pointing at the API.
 
 ---
 
-## 🧪 Scripts e Testes / Scripts and Testing
+## Technical decisions
 
-### Backend
-```bash
-cd backend
-../.venv/Scripts/python -m pytest -q
-```
-
-### Frontend
-```bash
-cd frontend
-npm run lint
-npx tsc --noEmit
-npm run build
-```
-
-### Fluxo ponta a ponta (API no ar)
-```bash
-python scripts/test_flow.py
-```
+- **Deterministic ranking** for debuggable curation
+- **Dedupe before rank** to reduce repeated headlines
+- Separate API/UI so ingest can run without the browser open
 
 ---
 
-## 🛡️ Escopo, ética e limites
+## Roadmap
 
-* **RSS-only:** sem scraping de HTML de artigo.
-* **Sem LLM/ML na V1:** ranking por regras, não geração generativa.
-* **Dedup pragmático:** similaridade de título; cobertura multi-fonte avançada fica para depois.
-* **Postgres em produção:** SQLite `/tmp` era efêmero; `DATABASE_URL` aponta para Postgres no Vercel.
-* **CORS:** allowlist explícita (localhost + domínio de produção).
+- Richer preference controls
+- Better source health monitoring
+- Deeper export of briefing markdown
 
 ---
 
-## 🧭 Roadmap do Produto
+## Author
 
-* **Feito:** pipeline ingest → dedup → rank → briefing; quiz; seed offline; testes; deploy Vercel; histórico; fontes; demo rápido; Postgres.
-* **Próximo:** reasons legíveis por item no ranking; normalização de URL no dedup; CI GitHub Actions; claim/Neon permanente; screenshots sociais 1280×640 otimizados.
+**Felipe Alirio Baruja** — data / product / full-stack portfolio.
 
----
+- Portfolio: [https://barujafe.vercel.app/](https://barujafe.vercel.app/)
+- GitHub: [https://github.com/BarujaFe1](https://github.com/BarujaFe1)
+- LinkedIn: [https://www.linkedin.com/in/barujafe/](https://www.linkedin.com/in/barujafe/)
 
-## 💼 Valor para Portfólio / Portfolio Value
 
-O NewsWeave demonstra:
-- **Produto de dados textuais** com pipeline explicável;
-- **MVP scoping** honesto (implementado vs planejado);
-- **Full-stack** Next.js 16 + FastAPI + SQLAlchemy;
-- **Deploy real** (Vercel Services + Postgres);
-- **Qualidade** com pytest, lint, typecheck e build de produção.
+## License
 
----
-
-## 🖼️ GitHub Social Preview
-
-Imagem disponível em:
-```txt
-assets/social-preview.png
-```
-*Recomendado: 1280×640, &lt;1MB. Upload em Repository Settings → Social Preview.*
-
----
-
-## 🔖 GitHub Repository Metadata
-
-### About sugerido
-```txt
-Personalized news curation: RSS ingest, dedup, rule-based ranking and a clear daily briefing. FastAPI + Next.js.
-```
-
-### Topics sugeridos
-```txt
-news-curation
-personalized-briefing
-rss
-fastapi
-nextjs
-typescript
-python
-sqlalchemy
-ranking
-data-pipeline
-portfolio-project
-vercel
-```
-
----
-
-## 👤 Autor / Author
-
-Desenvolvido por **Felipe Alirio Baruja**.
-
-- **Portfolio:** [barujafe.vercel.app](https://barujafe.vercel.app/)
-- **Live Demo:** [newsweave.vercel.app](https://newsweave.vercel.app)
-- **GitHub:** [@BarujaFe1](https://github.com/BarujaFe1)
-- **LinkedIn:** [Gustavo Felipe Alirio Baruja](https://www.linkedin.com/in/barujafe/)
-
----
-
-## 📄 Licença / License
-
-MIT License. Copyright (c) 2026 Felipe Alirio Baruja.  
-Ver arquivo [`LICENSE`](./LICENSE).
+MIT — see [`LICENSE`](./LICENSE).
