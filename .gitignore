@@ -16,3 +16,6 @@ npm.log
 npm.err
 uvicorn.log
 uvicorn.err
+
+# Additional ignores
+target/
